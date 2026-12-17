@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 17 10:47:10 UTC 2026 - Marcus Meissner <meissner@suse.com>
+
+- use the hash the certificate uses, so we can transparently
+  go to sha512. (or later to PQC)
+
+-------------------------------------------------------------------
 Sat Dec 21 11:51:24 CET 2024 - mls@suse.de
 
 - Move the rpm-420 compatibility section from %install to %build
