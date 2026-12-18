@@ -250,7 +250,7 @@ for f in "${files[@]}"; do
 	case "$f" in
 	./boot/* | *.efi | */lib/modules/*/vmlinu[xz] | */lib/modules/*/[Ii]mage | */lib/modules/*/z[Ii]mage)
 		if [ -f /usr/bin/pesign ]; then
-			pesign --certdir="$nss_db" -i "$f" -E $dest
+			pesign --certdir="$nss_db" -i "$f" -E $dest -d $hash
 		else
 			# Non PE architectures like s390x
 			cp "$f" "$dest"
@@ -326,6 +326,12 @@ if [ -n "$POSTFIX_MAP_STR" ]; then
 fi
 echo "RPP_PACKAGES: $RPP_PACKAGES"
 
+hash=sha256
+if openssl x509 -in $cert -text | grep "Signature Algorithm: sha512WithRSAEncryption" >/dev/null
+then
+	hash=sha512
+fi
+
 sed "
 	s:@NAME@:$RPM_PACKAGE_NAME:g
 	s:@PESIGN_GRUB_RESERVATION@:$pesign_grub_reservation:g
@@ -333,6 +339,7 @@ sed "
 	s:@PESIGN_LOAD_SPEC_MACROS@:$spec_macros:g
 	s:@PESIGN_PACKAGES@:$packages:g
 	s:@RPP_PACKAGES@:$RPP_PACKAGES:g
+	s:@HASH@:$hash:g
 	/@CERT@/ {
 		r $cert
 		d
