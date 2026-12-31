@@ -31,7 +31,7 @@ BuildRequires:  mozilla-nss-tools
 %else
 BuildRequires:  nss-tools
 %endif
-%ifarch %ix86 x86_64 ia64
+%ifarch %ix86 x86_64 x86_64_v2 x86_64_v3 x86_64_v4 ia64
 BuildRequires:  pesign
 %endif
 License:        GPL-2.0-or-later
@@ -231,7 +231,7 @@ for sig in "${sigs[@]}"; do
 		rm -f "$f.p7s" "$f.p7sd" "$f.orig"
 		;;
 	/boot/* | *.efi.sig | */lib/modules/*/vmlinu[xz].sig | */lib/modules/*/[Ii]mage.sig | */lib/modules/*/z[Ii]mage.sig)
-%ifarch %ix86 x86_64 aarch64 %arm riscv64 loongarch64
+%ifarch %ix86 x86_64 x86_64_v2 x86_64_v3 x86_64_v4 aarch64 %arm riscv64 loongarch64
 		# PE style signature injection
 		infile=${sig%.sig}
 		test -s ${infile}.sattrs || exit 1
@@ -346,6 +346,7 @@ popd
 %endif
 
 rpmbuild --define "%%buildroot %buildroot" --define "%%disturl $disturl" \
+	--target "%{_target_cpu}-%{_target_os}" \
 	--define "%%_builddir $PWD" \
 	--define "%%_binaries_in_noarch_packages_terminate_build 0" \
 	--define "%_suse_insert_debug_package %%{nil}" -bb repackage.spec
